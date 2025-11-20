@@ -1,0 +1,8 @@
+total 0
+-rwxrwxrwx 1 sneha sneha  326 Nov 11 17:00 Makefile
+-rwxrwxrwx 1 sneha sneha   32 Oct 14 02:45 README.md
+drwxrwxrwx 1 sneha sneha 4096 Nov 11 17:01 bin
+drwxrwxrwx 1 sneha sneha 4096 Nov 10 17:13 include
+-rwxrwxrwx 1 sneha sneha    0 Nov 11  2025 output.txt
+drwxrwxrwx 1 sneha sneha 4096 Nov 11 14:57 src
+drwxrwxrwx 1 sneha sneha 4096 Nov 10 17:13 tests

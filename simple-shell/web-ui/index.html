@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Custom Shell - Web Interface</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background-image: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), url('bg-image.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            color: #fff5f5;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 192, 203, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 10px;
+            border: 2px solid #ff69b4;
+            box-shadow: 0 0 20px rgba(255, 105, 180, 0.3);
+        }
+
+        .header h1 {
+            color: #ff69b4;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            text-shadow: 0 0 10px rgba(255, 105, 180, 0.5);
+        }
+
+        .header p {
+            color: #ffd700;
+            font-size: 1.2em;
+            text-shadow: 0 0 5px rgba(255, 215, 0, 0.5);
+        }
+
+        .team-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .team-member {
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #0088ff;
+            text-align: center;
+        }
+
+        .team-member h3 {
+            color: #00ffff;
+            margin-bottom: 5px;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .terminal-container {
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid #ff69b4;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 0 15px rgba(255, 105, 180, 0.4);
+        }
+
+        .terminal-header {
+            background: linear-gradient(135deg, #ff69b4, #ff1493);
+            color: #fff;
+            padding: 10px 15px;
+            font-weight: bold;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        .terminal {
+            height: 400px;
+            padding: 20px;
+            overflow-y: auto;
+            background: rgba(0, 0, 0, 0.6);
+        }
+
+        .output {
+            margin: 10px 0;
+            white-space: pre-wrap;
+            line-height: 1.4;
+            color: #fff5f5;
+        }
+
+        .output--command {
+            color: #ffd700;
+            font-weight: bold;
+            text-shadow: 0 0 6px rgba(255, 215, 0, 0.4);
+        }
+
+        .output--stderr {
+            color: #ff6b8a;
+        }
+
+        .output--meta {
+            color: #ffe0f0;
+            font-style: italic;
+        }
+
+        .prompt {
+            color: #ffd700;
+            font-weight: bold;
+            text-shadow: 0 0 5px rgba(255, 215, 0, 0.5);
+        }
+
+        .input-line {
+            display: flex;
+            align-items: center;
+            margin-top: 10px;
+        }
+
+        .command-input {
+            background: transparent;
+            border: none;
+            color: #ffb6c1;
+            font-family: 'Courier New', monospace;
+            font-size: 16px;
+            outline: none;
+            flex: 1;
+            padding: 5px;
+        }
+
+        .features {
+            background: rgba(255, 192, 203, 0.15);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #ff69b4;
+            box-shadow: 0 0 20px rgba(255, 105, 180, 0.3);
+        }
+
+        .features h2 {
+            color: #ff69b4;
+            margin-bottom: 15px;
+            text-align: center;
+            text-shadow: 0 0 10px rgba(255, 105, 180, 0.5);
+        }
+
+        .feature-list {
+            list-style: none;
+        }
+
+        .feature-item {
+            padding: 10px;
+            margin: 8px 0;
+            background: rgba(255, 192, 203, 0.2);
+            border-radius: 5px;
+            border-left: 4px solid #ff69b4;
+            color: #fff5f5;
+        }
+
+        .feature-item:hover {
+            background: rgba(255, 105, 180, 0.3);
+            transform: translateX(5px);
+            transition: all 0.3s ease;
+            box-shadow: 0 0 10px rgba(255, 105, 180, 0.4);
+        }
+
+        .demo-commands {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(255, 215, 0, 0.15);
+            border-radius: 5px;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .demo-commands h3 {
+            color: #ffd700;
+            margin-bottom: 10px;
+            text-shadow: 0 0 5px rgba(255, 215, 0, 0.5);
+        }
+
+        .command-example {
+            background: rgba(255, 192, 203, 0.2);
+            padding: 8px;
+            margin: 5px 0;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            cursor: pointer;
+            color: #fff5f5;
+            border-left: 3px solid #ffd700;
+        }
+
+        .command-example:hover {
+            background: rgba(255, 105, 180, 0.4);
+            box-shadow: 0 0 8px rgba(255, 105, 180, 0.5);
+            transform: translateX(3px);
+            transition: all 0.2s ease;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            color: #ffb6c1;
+            border-top: 1px solid rgba(255, 105, 180, 0.3);
+        }
+
+        /* Scrollbar styling */
+        .terminal::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .terminal::-webkit-scrollbar-track {
+            background: #1a1a1a;
+        }
+
+        .terminal::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #ff69b4, #ff1493);
+            border-radius: 4px;
+        }
+
+        .terminal::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #ff1493, #c71585);
+        }
+
+        a {
+            transition: all 0.3s ease;
+        }
+
+        a:hover {
+            color: #ff69b4 !important;
+            text-shadow: 0 0 8px rgba(255, 105, 180, 0.8);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Custom Shell - Web Interface</h1>
+            <p>Operating Systems PBL</p>
+        </div>
+
+        <div class="content">
+            <div class="terminal-container">
+                <div class="terminal-header">
+                    🖥️ Custom Shell Terminal Emulator
+                </div>
+                <div class="terminal" id="terminal">
+                    <div class="output output--meta">Welcome to Custom Shell Web Interface!</div>
+                    <div class="output output--meta">Type commands below or click on the suggestions to run them.</div>
+                    <div class="output output--meta">─────────────────────────────────────────────</div>
+                    <div class="input-line">
+                        <span class="prompt">shell@user $ </span>
+                        <input type="text" class="command-input" id="commandInput" autofocus>
+                    </div>
+                </div>
+            </div>
+
+            <div class="features">
+                <h2>🚀 Shell Features</h2>
+                <ul class="feature-list">
+                    <li class="feature-item">✅ Built-in commands (cd, pwd, echo, jobs, exit)</li>
+                    <li class="feature-item">✅ External command execution</li>
+                    <li class="feature-item">✅ I/O Redirection (>, >>, <)</li>
+                    <li class="feature-item">✅ Pipeline support (| operator)</li>
+                    <li class="feature-item">✅ Background jobs (& operator)</li>
+                    <li class="feature-item">✅ Signal handling (Ctrl+C & Ctrl+D)</li>
+                    <li class="feature-item">✅ Command history with readline</li>
+                    <li class="feature-item">✅ Job control and management</li>
+                </ul>
+
+                <div class="demo-commands">
+                    <h3>💡 Try These Commands:</h3>
+                    <div class="command-example" onclick="executeDemoCommand('pwd')">pwd - Show current directory</div>
+                    <div class="command-example" onclick="executeDemoCommand('ls -la')">ls -la - List files</div>
+                    <div class="command-example" onclick="executeDemoCommand('ls -la | head -5')">ls -la | head -5 - Pipeline example</div>
+                    <div class="command-example" onclick="executeDemoCommand('echo &quot;Hello from the web shell!&quot;')">echo "Hello from the web shell!"</div>
+                    <div class="command-example" onclick="executeDemoCommand('cat README.md')">cat README.md - View README</div>
+                    <div class="command-example" onclick="executeDemoCommand('sleep 5 &amp;')">sleep 5 & - Start background job</div>
+                    <div class="command-example" onclick="executeDemoCommand('jobs')">jobs - List background jobs</div>
+                    <div class="command-example" onclick="executeDemoCommand('clear')">clear - Clear terminal</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>📚 Operating Systems PBL | GEHU | 2025</p>
+            <p>🔗 GitHub: <a href="https://github.com/snehaKh819/simple-shell-2.git" style="color: #ffd700; text-shadow: 0 0 5px rgba(255, 215, 0, 0.5);">github.com/snehaKh819/simple-shell-2.git</a></p>
+        </div>
+    </div>
+
+    <script>
+        const terminal = document.getElementById('terminal');
+        const commandInput = document.getElementById('commandInput');
+        let isExecuting = false;
+        const commandHistory = [];
+        let historyIndex = 0;
+        let draftBuffer = '';
+
+        function addOutput(text, type = 'stdout') {
+            const output = document.createElement('div');
+            output.className = `output output--${type}`;
+            output.textContent = text;
+            terminal.insertBefore(output, commandInput.parentNode);
+            terminal.scrollTop = terminal.scrollHeight;
+            return output;
+        }
+
+        function clearTerminal() {
+            const outputs = terminal.querySelectorAll('.output');
+            outputs.forEach((output) => {
+                if (output.parentNode) {
+                    output.parentNode.removeChild(output);
+                }
+            });
+            addOutput('Terminal cleared.', 'meta');
+        }
+
+        function pushHistory(entry) {
+            if (!entry) {
+                return;
+            }
+            commandHistory.push(entry);
+            historyIndex = commandHistory.length;
+            draftBuffer = '';
+        }
+
+        function setInputValue(value) {
+            commandInput.value = value;
+            requestAnimationFrame(() => {
+                const end = commandInput.value.length;
+                commandInput.setSelectionRange(end, end);
+            });
+        }
+
+        async function sendSignal(signal) {
+            try {
+                const response = await fetch('/api/signal', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ signal })
+                });
+                return response.ok;
+            } catch (error) {
+                addOutput(`Failed to send ${signal}: ${error.message}`, 'stderr');
+                return false;
+            }
+        }
+
+        async function handleCtrlC() {
+            addOutput('^C', 'meta');
+            commandInput.value = '';
+            draftBuffer = '';
+            if (!isExecuting) {
+                return;
+            }
+            await sendSignal('SIGINT');
+        }
+
+        function handleCtrlD() {
+            addOutput('^D', 'meta');
+            commandInput.value = '';
+            draftBuffer = '';
+            runShellCommand('exit');
+        }
+
+        async function runShellCommand(rawCommand) {
+            const trimmedCmd = rawCommand.trim();
+            if (!trimmedCmd) {
+                return;
+            }
+
+            addOutput(`shell@user $ ${trimmedCmd}`, 'command');
+
+            if (trimmedCmd === 'clear') {
+                pushHistory(trimmedCmd);
+                clearTerminal();
+                return;
+            }
+
+            if (isExecuting) {
+                addOutput('A command is already running. Please wait.', 'meta');
+                return;
+            }
+
+            pushHistory(trimmedCmd);
+            isExecuting = true;
+            const previousPlaceholder = commandInput.placeholder;
+            commandInput.disabled = true;
+            commandInput.placeholder = 'Running...';
+
+            try {
+                const response = await fetch('/api/command', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ command: trimmedCmd })
+                });
+
+                let data;
+                try {
+                    data = await response.json();
+                } catch (error) {
+                    data = null;
+                }
+
+                if (!response.ok) {
+                    const message = data && data.error
+                        ? data.error
+                        : `Command failed (status ${response.status})`;
+                    addOutput(message, 'stderr');
+                    return;
+                }
+
+                const stdout = data && typeof data.stdout === 'string' ? data.stdout : '';
+                const stderr = data && typeof data.stderr === 'string' ? data.stderr : '';
+                const exitCode = data && typeof data.exitCode === 'number' ? data.exitCode : null;
+
+                if (stdout.trim().length > 0) {
+                    addOutput(stdout, 'stdout');
+                }
+                if (stderr.trim().length > 0) {
+                    addOutput(stderr, 'stderr');
+                }
+                if (stdout.trim().length === 0 && stderr.trim().length === 0) {
+                    addOutput('[no output]', 'meta');
+                }
+                if (typeof exitCode === 'number' && exitCode !== 0) {
+                    addOutput(`exit code: ${exitCode}`, 'stderr');
+                }
+            } catch (error) {
+                addOutput(`Error: ${error.message}`, 'stderr');
+            } finally {
+                isExecuting = false;
+                commandInput.disabled = false;
+                commandInput.placeholder = previousPlaceholder;
+                commandInput.focus();
+                historyIndex = commandHistory.length;
+                draftBuffer = '';
+            }
+        }
+
+        function executeDemoCommand(cmd) {
+            commandInput.value = '';
+            runShellCommand(cmd);
+        }
+
+        commandInput.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (commandHistory.length === 0) {
+                    return;
+                }
+                if (historyIndex === commandHistory.length) {
+                    draftBuffer = commandInput.value;
+                }
+                if (historyIndex > 0) {
+                    historyIndex -= 1;
+                } else {
+                    historyIndex = 0;
+                }
+                setInputValue(commandHistory[historyIndex]);
+                return;
+            }
+
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                if (commandHistory.length === 0) {
+                    return;
+                }
+                if (historyIndex < commandHistory.length - 1) {
+                    historyIndex += 1;
+                    setInputValue(commandHistory[historyIndex]);
+                } else {
+                    historyIndex = commandHistory.length;
+                    setInputValue(draftBuffer);
+                }
+                return;
+            }
+
+            if (e.key === 'c' && e.ctrlKey) {
+                e.preventDefault();
+                handleCtrlC();
+                return;
+            }
+
+            if (e.key === 'd' && e.ctrlKey) {
+                e.preventDefault();
+                handleCtrlD();
+                return;
+            }
+
+            if (e.key === 'Enter') {
+                const command = commandInput.value;
+                commandInput.value = '';
+                runShellCommand(command);
+            }
+        });
+
+        terminal.addEventListener('click', () => {
+            commandInput.focus();
+        });
+
+        setTimeout(() => {
+            addOutput('🚀 Shell initialized successfully!', 'meta');
+            addOutput('💡 Click on command examples or type your own commands.', 'meta');
+        }, 800);
+    </script>
+</body>
+</html>

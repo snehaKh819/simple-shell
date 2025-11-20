@@ -1,0 +1,16 @@
+total 12
+drwxrwxrwx 1 sneha sneha 4096 Nov 14  2025 .
+drwxrwxrwx 1 sneha sneha 4096 Nov 11 17:57 ..
+-rwxrwxrwx 1 sneha sneha   10 Oct 14 02:45 .gitignore
+-rwxrwxrwx 1 sneha sneha  308 Nov 11 17:32 Makefile
+-rwxrwxrwx 1 sneha sneha 7303 Nov 14 07:30 README.md
+drwxrwxrwx 1 sneha sneha 4096 Nov 14 06:48 bin
+-rwxrwxrwx 1 sneha sneha   14 Nov 14 08:39 demo.txt
+-rwxrwxrwx 1 sneha sneha    0 Nov 14  2025 file_list.txt
+drwxrwxrwx 1 sneha sneha 4096 Nov 10 17:13 include
+-rwxrwxrwx 1 sneha sneha  361 Nov 11 17:04 output.txt
+-rwxrwxrwx 1 sneha sneha    9 Nov 13 15:23 sneha.txt
+drwxrwxrwx 1 sneha sneha 4096 Nov 11 14:57 src
+-rwxrwxrwx 1 sneha sneha   37 Nov 11 17:41 test.txt
+drwxrwxrwx 1 sneha sneha 4096 Nov 10 17:13 tests
+drwxrwxrwx 1 sneha sneha 4096 Nov 13 14:34 web-ui
